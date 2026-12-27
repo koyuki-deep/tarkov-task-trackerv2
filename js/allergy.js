@@ -10,7 +10,6 @@ export const ALLERGY_ITEMS = [
   // --- FOOD (26 core) ---
   { id: 'f_tushonka_sm', cat: 'food', group: 'canned_meat', ja: '牛肉の缶詰（小）', en: 'Can of beef stew (Small)', aliases: ['Can of beef stew (Small)', 'Tushonka'] },
   { id: 'f_tushonka_lg', cat: 'food', group: 'canned_meat', ja: '牛肉の缶詰（大）', en: 'Can of beef stew (Large)', aliases: ['Can of beef stew (Large)'] },
-  { id: 'f_tushonka_del', cat: 'food', group: 'canned_meat', ja: '美味しい牛肉の缶詰', en: 'Can of delicious beef stew', aliases: ['Can of delicious beef stew'] },
   { id: 'f_herring', cat: 'food', group: 'canned_fish', ja: 'ニシンの缶詰', en: 'Can of herring', aliases: ['Can of herring'] },
   { id: 'f_saury', cat: 'food', group: 'canned_fish', ja: 'サンマの缶詰', en: 'Can of Pacific saury', aliases: ['Can of Pacific saury'] },
   { id: 'f_sprats', cat: 'food', group: 'canned_fish', ja: 'スプラットの缶詰', en: 'Can of sprats', aliases: ['Can of sprats'] },
@@ -31,8 +30,6 @@ export const ALLERGY_ITEMS = [
   { id: 'f_tarker', cat: 'food', group: 'canned_meat', ja: 'Tarker干し肉', en: 'Pack of Tarker dried meat', aliases: ['Pack of Tarker dried meat'] },
   { id: 'f_noodles', cat: 'food', group: 'dry_snack', ja: 'インスタントラーメン', en: 'Pack of instant noodles', aliases: ['Pack of instant noodles'] },
   { id: 'f_sausage', cat: 'food', group: 'canned_meat', ja: 'Salty Dogビーフソーセージ', en: 'Salty Dog beef sausage', aliases: ['Salty Dog beef sausage'] },
-  { id: 'f_shproty', cat: 'food', group: 'canned_fish', ja: '白身魚の缶詰（Mackerel）', en: 'Can of mackerel', aliases: ['Can of mackerel'] },
-  { id: 'f_olives', cat: 'food', group: 'canned_veg', ja: 'オリーブの瓶詰', en: 'Jar of olives', aliases: ['Jar of olives'] },
   { id: 'f_pickle', cat: 'food', group: 'canned_veg', ja: 'ピクルスの瓶詰', en: 'Jar of pickles', aliases: ['Jar of pickles'] },
 
   // --- DRINK (17 core) ---
@@ -40,7 +37,7 @@ export const ALLERGY_ITEMS = [
   { id: 'd_aquamari', cat: 'drink', group: 'water', ja: 'Aquamari（フィルター水）', en: 'Aquamari water bottle with filter', aliases: ['Aquamari water bottle with filter'] },
   { id: 'd_ewr', cat: 'drink', group: 'water', ja: '非常用飲料水パック (EWR)', en: 'Emergency Water Ration', aliases: ['Emergency Water Ration'] },
   { id: 'd_milk', cat: 'drink', group: 'juice', ja: '牛乳', en: 'Pack of milk', aliases: ['Pack of milk'] },
-  { id: 'd_pineapple', cat: 'drink', group: 'juice', ja: 'パイナップルジュース', en: 'Pineapple juice', aliases: ['Pineapple juice'] },
+  { id: 'd_pineapple', cat: 'drink', group: 'juice', ja: 'パイナップルジュース', en: 'Pack of Russian Army pineapple juice', aliases: ['Pack of Russian Army pineapple juice', 'Pineapple juice'] },
   { id: 'd_apple', cat: 'drink', group: 'juice', ja: 'リンゴジュース', en: 'Pack of apple juice', aliases: ['Pack of apple juice', 'Apple juice'] },
   { id: 'd_vita', cat: 'drink', group: 'juice', ja: 'Vitaジュース', en: 'Pack of Vita juice', aliases: ['Pack of Vita juice', 'Vita juice'] },
   { id: 'd_grand', cat: 'drink', group: 'juice', ja: 'Grandジュース', en: 'Pack of Grand juice', aliases: ['Pack of Grand juice', 'Grand juice'] },
@@ -48,7 +45,7 @@ export const ALLERGY_ITEMS = [
   { id: 'd_ratcola', cat: 'drink', group: 'soda', ja: 'RatCola', en: 'Can of RatCola soda', aliases: ['Can of RatCola soda'] },
   { id: 'd_maxenergy', cat: 'drink', group: 'energy', ja: 'Max Energy', en: 'Can of Max Energy energy drink', aliases: ['Can of Max Energy energy drink'] },
   { id: 'd_hotrod', cat: 'drink', group: 'energy', ja: 'Hot Rod', en: 'Can of Hot Rod energy drink', aliases: ['Can of Hot Rod energy drink'] },
-  { id: 'd_kvass', cat: 'drink', group: 'soda', ja: 'クワス (Kvass 0.6L)', en: 'Bottle of Norvinskiy Yadreniy premium kvass (0.6L)', aliases: ['Bottle of Norvinskiy Yadreniy premium kvass (0.6L)'] },
+  { id: 'd_kvass', cat: 'drink', group: 'soda', ja: 'クワス (Kvass 0.6L)', en: 'Bottle of Norvinsky Yadreniy premium kvass (0.6L)', aliases: ['Bottle of Norvinsky Yadreniy premium kvass (0.6L)'] },
   { id: 'd_vodka', cat: 'drink', group: 'alcohol', ja: 'Tarkovskayaウォッカ', en: 'Bottle of Tarkovskaya vodka', aliases: ['Bottle of Tarkovskaya vodka'] },
   { id: 'd_whiskey', cat: 'drink', group: 'alcohol', ja: 'Dan Jackielウイスキー', en: 'Bottle of Dan Jackiel whiskey', aliases: ['Bottle of Dan Jackiel whiskey'] },
   { id: 'd_moonshine', cat: 'drink', group: 'alcohol', ja: '密造酒 (Moonshine)', en: 'Bottle of "Fierce Hatchling" moonshine', aliases: ['Bottle of "Fierce Hatchling" moonshine', 'Bottle of Fierce Hatchling moonshine'] },
@@ -66,7 +63,6 @@ export const ALLERGY_ITEMS = [
   { id: 'i_sj1', cat: 'injector', group: 'combat', ja: 'SJ1', en: 'SJ1 TGLabs combat stimulant injector', aliases: ['SJ1 TGLabs combat stimulant injector'] },
   { id: 'i_sj9', cat: 'injector', group: 'utility', ja: 'SJ9', en: 'SJ9 TGLabs combat stimulant injector', aliases: ['SJ9 TGLabs combat stimulant injector'] },
   { id: 'i_sj12', cat: 'injector', group: 'utility', ja: 'SJ12', en: 'SJ12 TGLabs combat stimulant injector', aliases: ['SJ12 TGLabs combat stimulant injector'] },
-  { id: 'i_sj15', cat: 'injector', group: 'combat', ja: 'SJ15', en: 'SJ15 TGLabs combat stimulant injector', aliases: ['SJ15 TGLabs combat stimulant injector'] },
   { id: 'i_mule', cat: 'injector', group: 'weight', ja: 'M.U.L.E.', en: 'M.U.L.E. stimulant injector', aliases: ['M.U.L.E. stimulant injector'] },
   { id: 'i_2a2', cat: 'injector', group: 'weight', ja: '2A2-(b-TG)', en: '2A2-(b-TG) stimulant injector', aliases: ['2A2-(b-TG) stimulant injector'] },
   { id: 'i_adrenaline', cat: 'injector', group: 'combat', ja: 'Adrenaline', en: 'Adrenaline injector', aliases: ['Adrenaline injector'] },
@@ -78,7 +74,6 @@ export const ALLERGY_ITEMS = [
   { id: 'i_obdolbos', cat: 'injector', group: 'utility', ja: 'Obdolbos', en: 'Obdolbos cocktail injector', aliases: ['Obdolbos cocktail injector'] },
   { id: 'i_obdolbos2', cat: 'injector', group: 'utility', ja: 'Obdolbos 2', en: 'Obdolbos 2 cocktail injector', aliases: ['Obdolbos 2 cocktail injector'] },
   { id: 'i_xtg12', cat: 'injector', group: 'utility', ja: 'xTG-12 (解毒剤)', en: 'xTG-12 antidote injector', aliases: ['xTG-12 antidote injector'] },
-  { id: 'i_b12', cat: 'injector', group: 'regen_pk', ja: 'アドレナリン系 (Cocktail)', en: 'Zagustin', aliases: ['Morphine injector'] },
 
   // --- PAINKILLERS & PILLS (6 core) ---
   { id: 'p_analgin', cat: 'painkiller', group: 'pk_pill', ja: 'Analgin 鎮痛剤', en: 'Analgin painkillers', aliases: ['Analgin painkillers'] },
@@ -104,13 +99,11 @@ export const ALLERGY_ITEMS = [
   { id: 'm_calok', cat: 'medkit', group: 'bleed_heavy', optional: true, ja: 'CALOK-B 止血剤', en: 'CALOK-B hemostatic applicator', aliases: ['CALOK-B hemostatic applicator'] },
   { id: 'm_splint', cat: 'medkit', group: 'splint', optional: true, ja: '固定副木 (Splint)', en: 'Immobilizing splint', aliases: ['Immobilizing splint'] },
   { id: 'm_alusplint', cat: 'medkit', group: 'splint', optional: true, ja: 'アルミ副木 (Alu splint)', en: 'Aluminum splint', aliases: ['Aluminum splint'] },
-  { id: 'm_sanitar', cat: 'medkit', group: 'medkit_heal', optional: true, ja: 'Sanitar 手術キット', en: 'CMS surgical kit', aliases: ['CMS surgical kit'] },
 ].filter((x, idx, arr) => x.id !== 'i_b12' && x.id !== 'm_sanitar' && arr.findIndex(y => y.id === x.id) === idx);
 
 // Ensure clean exact items without duplicates (72 core + 15 medkits; add 1 real core + 1 real medkit -> 73 core + 16 medkits)
 ALLERGY_ITEMS.push(
-  { id: 'd_superwater', cat: 'drink', group: 'water', ja: '精製水 (Superwater)', en: 'Canister with purified water', aliases: ['Canister with purified water'] },
-  { id: 'm_ibuprofen_med', cat: 'medkit', group: 'bleed_light', optional: true, ja: '戦術包帯 (CAT/IFAK予備)', en: 'Sanitar\'s IFAK', aliases: ['IFAK individual first aid kit'] }
+  { id: 'd_superwater', cat: 'drink', group: 'water', ja: '精製水 (Superwater)', en: 'Canister with purified water', aliases: ['Canister with purified water'] }
 );
 
 const ALLERGY_CAT_LABELS = {
@@ -163,16 +156,23 @@ export async function ensureAllergyIconsLoaded(force = false) {
   }
   if (catalog) {
     const nameToId = new Map();
-    const itemsArray = Array.isArray(catalog) ? catalog : Object.values(catalog);
-    for (const it of itemsArray) {
-      if (!it || typeof it !== 'object') continue;
-      const tid = it.id || it._id;
-      if (!tid || !/^[0-9a-f]{24}$/i.test(tid)) continue;
-      if (it.name) nameToId.set(normalizeItemNameKey(it.name), tid);
-      if (it.shortName) {
-        const sk = normalizeItemNameKey(it.shortName);
-        if (!nameToId.has(sk)) nameToId.set(sk, tid);
+    const shortToId = new Map();
+    const entriesObj = (catalog.data && typeof catalog.data === 'object') ? catalog.data : catalog;
+    for (const [rawKey, rawVal] of Object.entries(entriesObj)) {
+      if (typeof rawVal !== 'string') continue;
+      const m = /^([0-9a-f]{24})\s+(Name|ShortName)$/i.exec(rawKey);
+      if (!m) continue;
+      const tid = m[1];
+      const nk = normalizeItemNameKey(rawVal);
+      if (!nk) continue;
+      if (m[2] === 'Name') {
+        nameToId.set(nk, tid);
+      } else if (!shortToId.has(nk)) {
+        shortToId.set(nk, tid);
       }
+    }
+    for (const [sk, tid] of shortToId.entries()) {
+      if (!nameToId.has(sk)) nameToId.set(sk, tid);
     }
     const resolved = { ...state.allergyIcons };
     for (const item of ALLERGY_ITEMS) {
