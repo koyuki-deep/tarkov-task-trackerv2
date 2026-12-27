@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarkov Task Tracker — タルコフ タスク＆アイテム管理</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            eft: {
+              bg: '#0c0e12',
+              panel: '#14171d',
+              card: '#1a1e26',
+              hover: '#222834',
+              border: '#28303d',
+              gold: '#c8a258',
+              goldHover: '#dab56b',
+              olive: '#5c7c4f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-eft-bg text-gray-200 antialiased">
+
+  <!-- Top Header -->
+  <header class="shrink-0 bg-eft-panel border-b border-eft-border px-3 sm:px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3 min-w-0 flex-wrap">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-eft-gold/15 border border-eft-gold/40 flex items-center justify-center shrink-0">
+          <i data-lucide="crosshair" class="w-5 h-5 text-eft-gold"></i>
+        </div>
+        <h1 class="text-base sm:text-lg font-bold tracking-wide text-gray-100 whitespace-nowrap">TARKOV TASK TRACKER</h1>
+      </div>
+
+      <div class="inline-flex rounded-xl bg-eft-bg border border-eft-border p-1 gap-1" role="tablist" aria-label="メイン画面切替">
+        <button id="mainTabTasksBtn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors bg-eft-gold text-gray-950 shadow-sm">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <span>タスク・マップ</span>
+        </button>
+        <button id="mainTabItemsBtn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors text-gray-300 hover:text-white hover:bg-eft-card">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>アイテム管理</span>
+        </button>
+        <button id="mainTabMapBtn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors text-gray-300 hover:text-white hover:bg-eft-card">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>マップ管理</span>
+        </button>
+        <button id="mainTabAllergyBtn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors text-gray-300 hover:text-white hover:bg-eft-card">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>アレルギー</span>
+        </button>
+        <button id="mainTabModifiersBtn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors text-gray-300 hover:text-white hover:bg-eft-card">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>モディファイア</span>
+        </button>
+      </div>
+
+      <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+        API取得中...
+      </span>
+    </div>
+
+    <!-- Header Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Player Level Control -->
+      <div class="inline-flex items-center rounded-lg bg-eft-bg border border-eft-gold/40 p-0.5 text-xs" title="現在のPMCレベル（タスクのアンロック判定に使用）">
+        <span class="px-1.5 text-[11px] font-bold text-eft-gold select-none">Lv.</span>
+        <button id="levelDownBtn" type="button" aria-label="レベルを下げる" class="w-6 h-6 rounded hover:bg-eft-hover text-gray-300 hover:text-white flex items-center justify-center transition-colors">
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+        </button>
+        <input id="playerLevelInput" type="number" min="1" max="79" value="1" aria-label="プレイヤーレベル" class="w-9 text-center bg-transparent text-gray-100 font-bold text-xs focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+        <button id="levelUpBtn" type="button" aria-label="レベルを上げる" class="w-6 h-6 rounded hover:bg-eft-hover text-gray-300 hover:text-white flex items-center justify-center transition-colors">
+          <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div class="inline-flex rounded-lg bg-eft-bg border border-eft-border p-0.5 text-xs" role="group" aria-label="ゲームモード">
+        <button id="modePvpBtn" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors bg-eft-gold text-gray-950">PvP</button>
+        <button id="modePveBtn" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors text-gray-400 hover:text-gray-200">PvE</button>
+      </div>
+
+      <div class="inline-flex rounded-lg bg-eft-bg border border-eft-border p-0.5 text-xs" role="group" aria-label="API言語">
+        <button id="langJaBtn" type="button" class="px-2 py-1 rounded-md font-medium transition-colors bg-eft-card text-gray-100">日本語</button>
+        <button id="langEnBtn" type="button" class="px-2 py-1 rounded-md font-medium transition-colors text-gray-400 hover:text-gray-200">EN</button>
+      </div>
+
+      <button id="reloadApiBtn" type="button" title="tarkov.dev APIから最新タスクを再取得して保存" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs font-medium text-gray-300 hover:text-eft-gold transition-colors">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">API更新</span>
+      </button>
+
+      <button id="openDataModalBtn" type="button" title="進捗データの保存・復元" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs font-medium text-gray-300 hover:text-gray-100 transition-colors">
+        <i data-lucide="database" class="w-3.5 h-3.5 text-eft-gold"></i>
+        <span class="hidden sm:inline">進捗管理</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fallback / Error Banner -->
+  <div id="apiNoticeBanner" class="hidden shrink-0 bg-amber-950/50 border-b border-amber-700/40 px-4 py-2 text-xs text-amber-200 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-2">
+      <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span id="apiNoticeText">tarkov.dev APIへ接続できなかったため、確認済みのサンプルタスクを表示しています。</span>
+    </div>
+    <button id="retryBannerBtn" type="button" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-medium transition-colors">
+      再接続する
+    </button>
+  </div>
+
+  <!-- Mobile View Switcher Tabs -->
+  <div id="mobileTasksTabBar" class="lg:hidden shrink-0 grid grid-cols-2 bg-eft-panel border-b border-eft-border text-xs font-semibold">
+    <button id="mobileTabList" type="button" class="py-2.5 text-center border-b-2 border-eft-gold text-eft-gold bg-eft-card/40">
+      タスク一覧
+    </button>
+    <button id="mobileTabDetail" type="button" class="py-2.5 text-center border-b-2 border-transparent text-gray-400 hover:text-gray-200">
+      詳細・マップ
+    </button>
+  </div>
+
+  <!-- Main 2-Pane Workspace (Tasks & Map) -->
+  <main id="tasksWorkspace" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT PANE: Task List & Filters -->
+    <section id="leftPane" class="w-full lg:w-[40%] xl:w-[38%] h-full flex flex-col border-r border-eft-border bg-eft-panel min-h-0">
+
+      <!-- Progress Overview (Overall + Kappa) -->
+      <div class="shrink-0 px-4 py-2.5 border-b border-eft-border/80 bg-eft-bg/40 space-y-2">
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <div class="flex items-center gap-3">
+              <span class="text-gray-400">全体進捗: <strong id="progressCount" class="text-gray-100">0 / 0</strong></span>
+              <span class="text-blue-400">進行中: <strong id="activeCount">0</strong></span>
+            </div>
+            <span id="progressPercent" class="font-semibold text-emerald-400">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-eft-card overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="text-amber-300/90 inline-flex items-center gap-1 font-medium">
+              <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
+              Kappa進捗: <strong id="kappaProgressCount" class="text-amber-200">0 / 0</strong>
+            </span>
+            <span id="kappaProgressPercent" class="font-semibold text-amber-400">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-eft-card overflow-hidden">
+            <div id="kappaProgressBar" class="h-full bg-gradient-to-r from-amber-600 to-eft-gold transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="shrink-0 p-3 space-y-2.5 border-b border-eft-border bg-eft-panel">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="タスク名・トレーダー・マップ・目標で検索..."
+            class="w-full pl-9 pr-8 py-2 rounded-lg bg-eft-bg border border-eft-border text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-eft-gold transition-colors"
+          />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200 p-0.5" title="検索をクリア">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <select id="traderFilter" aria-label="トレーダー絞り込み" class="w-full px-2 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-200 focus:outline-none focus:border-eft-gold">
+            <option value="all">全トレーダー</option>
+          </select>
+          <select id="mapFilter" aria-label="マップ絞り込み" class="w-full px-2 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-200 focus:outline-none focus:border-eft-gold">
+            <option value="all">全マップ</option>
+          </select>
+          <select id="sortSelect" aria-label="並び替え" class="w-full px-2 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-200 focus:outline-none focus:border-eft-gold">
+            <option value="level">必要Lv順</option>
+            <option value="trader">トレーダー順</option>
+            <option value="name">名前順</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="flex items-center gap-1 flex-wrap" id="statusFilterGroup">
+            <button type="button" data-status="unlocked" class="status-pill px-2 py-1 rounded-md text-xs font-medium bg-eft-gold text-gray-950 transition-colors">アンロック</button>
+            <button type="button" data-status="active" class="status-pill px-2 py-1 rounded-md text-xs font-medium bg-eft-card text-gray-400 hover:text-gray-200 transition-colors">進行中</button>
+            <button type="button" data-status="locked" class="status-pill px-2 py-1 rounded-md text-xs font-medium bg-eft-card text-gray-400 hover:text-gray-200 transition-colors">ロック中</button>
+            <button type="button" data-status="done" class="status-pill px-2 py-1 rounded-md text-xs font-medium bg-eft-card text-gray-400 hover:text-gray-200 transition-colors">完了</button>
+            <button type="button" data-status="all" class="status-pill px-2 py-1 rounded-md text-xs font-medium bg-eft-card text-gray-400 hover:text-gray-200 transition-colors">すべて</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="hasCoordsBtn" type="button" title="マップ上に位置を描画できるタスクのみ表示" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-eft-card border border-eft-border text-gray-400 hover:text-amber-300 transition-colors">
+              <i data-lucide="map-pin" class="w-3 h-3"></i>
+              座標あり
+            </button>
+            <button id="kappaOnlyBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-eft-card border border-eft-border text-gray-400 hover:text-amber-300 transition-colors">
+              <i data-lucide="award" class="w-3 h-3"></i>
+              Kappa
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-0.5 text-[11px] text-gray-400">
+          <span id="filteredCountText">0件表示中</span>
+          <label class="inline-flex items-center gap-1.5 select-none text-gray-400">
+            <span>選択時自動オープン:</span>
+            <select id="autoOpenWikiSelect" class="px-1.5 py-0.5 rounded bg-eft-bg border border-eft-border text-[11px] text-gray-200 focus:outline-none focus:border-eft-gold">
+              <option value="off">オフ</option>
+              <option value="en">海外Wiki</option>
+              <option value="jp">日本Wiki</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Scrollable Task List -->
+      <div id="taskListContainer" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 min-h-[300px]"></div>
+    </section>
+
+    <!-- RIGHT PANE: Interactive Map (Primary) + Selected Task Detail -->
+    <section id="rightPane" class="hidden lg:flex w-full lg:w-[60%] xl:w-[62%] h-full flex-col bg-eft-bg min-h-0 overflow-hidden">
+
+      <!-- Interactive Map Container (Top / Dominant) -->
+      <div class="flex-1 min-h-[340px] flex flex-col border-b border-eft-border relative bg-[#0d1015]">
+        <!-- Map Toolbar -->
+        <div class="shrink-0 px-3.5 py-2 bg-eft-panel border-b border-eft-border flex items-center justify-between gap-2 flex-wrap z-10">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="map" class="w-4 h-4 text-eft-gold shrink-0"></i>
+            <select id="mapSwitcherSelect" aria-label="表示マップを切り替え" class="px-2 py-1 rounded-md bg-eft-bg border border-eft-border hover:border-eft-gold/60 text-xs sm:text-sm font-bold text-gray-100 focus:outline-none focus:border-eft-gold cursor-pointer max-w-[180px] sm:max-w-[220px]">
+              <option value="ground-zero">Ground Zero</option>
+            </select>
+            <span id="mapCoordCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-eft-bg border border-eft-border text-gray-300 whitespace-nowrap">座標なし</span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-gray-300 cursor-pointer select-none bg-eft-bg px-2 py-1 rounded border border-eft-border hover:border-gray-600">
+              <input id="showActiveOnMapToggle" type="checkbox" checked class="accent-[#3b82f6]" />
+              <span>同マップの進行中も表示</span>
+            </label>
+            <button id="fitAllMapBtn" type="button" title="マップ全体を表示" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-[11px] text-gray-200 transition-colors">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-gray-300"></i>
+              全体
+            </button>
+            <button id="fitMapBtn" type="button" title="タスク位置にフォーカス" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-[11px] text-gray-200 transition-colors">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-eft-gold"></i>
+              位置へ移動
+            </button>
+            <a id="mapWikiLinkBtn" href="https://escapefromtarkov.fandom.com/wiki/Map_of_Tarkov" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-[11px] text-eft-gold transition-colors">
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+              Wikiマップ
+            </a>
+          </div>
+        </div>
+
+        <!-- Leaflet Map Canvas -->
+        <div id="leafletMap" class="flex-1 w-full relative z-0" style="min-height: 300px;"></div>
+
+        <!-- Compact Active Task Color/Code Legend Bar (hover to highlight, click to select) -->
+        <div id="mapActiveLegendBar" class="hidden shrink-0 px-3 py-1.5 bg-eft-panel/95 border-t border-eft-border flex items-center gap-1.5 overflow-x-auto z-10 text-[11px]"></div>
+
+        <!-- Overlay message when task has no coordinates -->
+        <div id="mapEmptyOverlay" class="hidden pointer-events-none absolute inset-x-0 bottom-3 flex justify-center z-[500] px-4">
+          <div class="bg-eft-panel/95 backdrop-blur border border-eft-border rounded-lg px-3.5 py-2 text-xs text-gray-300 shadow-xl flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-eft-gold shrink-0"></i>
+            <span id="mapEmptyText">このタスクにはマップ座標データがありません（納品・レベル到達などの目標です）。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Task Detail Drawer (Bottom scrollable panel) -->
+      <div id="taskDetailContainer" class="shrink-0 max-h-[42%] overflow-y-auto bg-eft-panel p-4 border-t border-eft-border"></div>
+    </section>
+  </main>
+
+  <!-- Items Management Workspace (Collector / Task Items / Hideout) -->
+  <section id="itemsWorkspace" class="hidden flex-1 min-h-0 flex-col bg-eft-bg overflow-hidden">
+    <!-- Items Sub-navigation & Summary Header -->
+    <div class="shrink-0 bg-eft-panel border-b border-eft-border px-4 sm:px-6 py-3 space-y-3">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <!-- Sub Tabs -->
+        <div class="inline-flex rounded-lg bg-eft-bg border border-eft-border p-1 gap-1 text-xs" id="itemsSubTabGroup">
+          <button type="button" data-item-tab="collector" class="item-subtab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold bg-eft-gold text-gray-950 transition-colors">
+            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+            <span>コレクター (Kappa)</span>
+            <span id="collectorTabCount" class="text-[10px] px-1.5 py-0.2 rounded-full bg-black/20">0/0</span>
+          </button>
+          <button type="button" data-item-tab="task" class="item-subtab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold text-gray-400 hover:text-gray-200 transition-colors">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+            <span>タスク品</span>
+            <span id="taskItemTabCount" class="text-[10px] px-1.5 py-0.2 rounded-full bg-eft-card text-gray-300">0</span>
+          </button>
+          <button type="button" data-item-tab="hideout" class="item-subtab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold text-gray-400 hover:text-gray-200 transition-colors">
+            <i data-lucide="home" class="w-3.5 h-3.5"></i>
+            <span>ハイドアウト</span>
+            <span id="hideoutTabCount" class="text-[10px] px-1.5 py-0.2 rounded-full bg-eft-card text-gray-300">0</span>
+          </button>
+        </div>
+
+        <!-- Category Progress Mini-Bar -->
+        <div class="flex items-center gap-3 min-w-[200px] flex-1 max-w-xs">
+          <div class="flex-1">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span id="itemsProgressLabel" class="text-gray-400">収集進捗</span>
+              <span id="itemsProgressText" class="font-bold text-eft-gold">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-eft-card overflow-hidden">
+              <div id="itemsProgressBar" class="h-full bg-gradient-to-r from-amber-600 to-eft-gold transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters for Items -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="relative flex-1 min-w-[200px] max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="itemSearchInput" type="text" placeholder="アイテム名・タスク名・設備名で検索..." class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs sm:text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-eft-gold" />
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-300 cursor-pointer select-none hover:border-gray-600">
+          <input id="itemOnlyIncompleteToggle" type="checkbox" class="accent-[#c8a258]" />
+          <span>不足のみ表示</span>
+        </label>
+
+        <label id="itemFirFilterWrap" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-300 cursor-pointer select-none hover:border-gray-600">
+          <input id="itemFirOnlyToggle" type="checkbox" class="accent-[#c8a258]" />
+          <span>FIR (レイド品) のみ</span>
+        </label>
+
+        <label id="hideoutMaxLevelWrap" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-300 cursor-pointer select-none hover:border-eft-gold/60">
+          <input id="hideoutShowToMaxToggle" type="checkbox" class="accent-[#c8a258]" />
+          <span>最大レベルまで表示</span>
+        </label>
+
+        <select id="hideoutStationFilter" class="hidden px-2.5 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-200 focus:outline-none focus:border-eft-gold">
+          <option value="all">全設備</option>
+        </select>
+
+        <span id="itemsSubNotice" class="text-[11px] text-gray-400 ml-auto"></span>
+      </div>
+    </div>
+
+    <!-- Hideout Station Level Controls (shown only on Hideout sub-tab) -->
+    <div id="hideoutStationsPanel" class="hidden shrink-0 bg-eft-bg/90 border-b border-eft-border px-4 sm:px-6 py-3">
+      <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-eft-gold"></i>
+          <span class="text-xs font-bold text-gray-200">ハイドアウト設備（チェックした設備の残り必要アイテムだけ下に表示）</span>
+          <span id="hideoutSelectedCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-eft-gold/15 border border-eft-gold/40 text-eft-gold font-semibold">0設備選択中</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="selectAllHideoutBtn" type="button" class="text-[11px] px-2 py-0.5 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-gray-300 hover:text-eft-gold">全選択</button>
+          <button id="clearAllHideoutBtn" type="button" class="text-[11px] px-2 py-0.5 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-gray-300 hover:text-amber-300">全解除</button>
+          <button id="toggleHideoutStationsBtn" type="button" class="text-[11px] px-2 py-0.5 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-gray-300">折りたたむ</button>
+        </div>
+      </div>
+      <div id="hideoutStationsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+    </div>
+
+    <!-- Scrollable Items Content Grid -->
+    <div id="itemsGridContainer" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>
+  </section>
+
+  <!-- Map Management Workspace (Interactive Tarkov.dev-style Map Explorer) -->
+  <section id="mapExplorerWorkspace" class="hidden flex-1 min-h-0 flex-col lg:flex-row bg-eft-bg overflow-hidden relative">
+    <!-- Left Layer Controls Sidebar -->
+    <aside id="mapExplorerSidebar" class="w-full lg:w-[290px] xl:w-[310px] shrink-0 bg-eft-panel border-b lg:border-b-0 lg:border-r border-eft-border flex flex-col max-h-[45%] lg:max-h-none min-h-0 overflow-hidden z-10">
+      <!-- Map Selector & Meta -->
+      <div class="shrink-0 p-3 border-b border-eft-border space-y-2.5 bg-eft-bg/40">
+        <div class="flex items-center gap-2">
+          <i data-lucide="map" class="w-4 h-4 text-eft-gold shrink-0"></i>
+          <select id="explorerMapSelect" aria-label="探索マップ選択" class="flex-1 px-2.5 py-1.5 rounded-lg bg-eft-bg border border-eft-border hover:border-eft-gold text-sm font-bold text-gray-100 focus:outline-none focus:border-eft-gold cursor-pointer">
+            <option value="woods">Woods</option>
+          </select>
+        </div>
+        <div id="explorerMapMeta" class="flex items-center justify-between text-[11px] text-gray-400">
+          <span>レイド時間: --分 / 人数: --</span>
+          <span id="explorerVisiblePinCount" class="text-eft-gold font-semibold">0 ピン表示中</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button id="explorerPresetDefaultBtn" type="button" class="py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-gold/40 text-eft-gold font-semibold">おすすめ</button>
+          <button id="explorerSelectAllBtn" type="button" class="py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-gray-300">全ON</button>
+          <button id="explorerClearAllBtn" type="button" class="py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-gray-300">全OFF</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Layer Checkboxes -->
+      <div id="explorerLayersContainer" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+    </aside>
+
+    <!-- Right Full-Area Interactive Map -->
+    <div class="flex-1 min-h-[360px] flex flex-col relative bg-[#0d1015]">
+      <!-- Top Floating Toolbar (Style Switcher + Floor Switcher + Actions) -->
+      <div class="shrink-0 px-3.5 py-2 bg-eft-panel border-b border-eft-border flex items-center justify-between gap-2 flex-wrap z-10">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="toggleExplorerSidebarBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200">
+            <i data-lucide="panel-left" class="w-3.5 h-3.5 text-eft-gold"></i>
+            <span>レイヤー</span>
+          </button>
+
+          <!-- Map Style Variant Switcher (2D SVG / Satellite / 3D) -->
+          <div id="explorerVariantGroup" class="inline-flex items-center rounded-md bg-eft-bg border border-eft-border p-0.5 gap-0.5 text-[11px]"></div>
+
+          <!-- Floor / Level Switcher (All / Basement / 1F / 2F / 3F...) -->
+          <div id="explorerFloorGroup" class="hidden inline-flex items-center rounded-md bg-eft-bg border border-eft-border p-0.5 gap-0.5 text-[11px] flex-wrap"></div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="explorerMapStatusText" class="hidden xl:inline text-[11px] text-gray-400"></span>
+          <button id="explorerFitAllBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-eft-gold"></i>
+            <span>全体表示</span>
+          </button>
+          <a id="explorerWikiMapLink" href="https://escapefromtarkov.fandom.com/wiki/Map_of_Tarkov" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-eft-gold">
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+            <span>Wikiマップ</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Leaflet Map Container -->
+      <div id="explorerLeafletMap" class="flex-1 w-full relative z-0" style="min-height: 320px;"></div>
+
+      <!-- Bottom-Right Live Coordinate Readout (Tarkov.dev style) -->
+      <div id="explorerCoordReadout" class="pointer-events-none absolute bottom-3 right-3 z-[500] px-2.5 py-1 rounded bg-eft-panel/90 border border-eft-border text-[11px] font-mono text-gray-300 shadow-lg">
+        X: -- &nbsp; Z: --
+      </div>
+    </div>
+  </section>
+
+  <!-- Allergy Tracker Workspace -->
+  <section id="allergyWorkspace" class="hidden flex-1 min-h-0 flex-col bg-eft-bg overflow-y-auto">
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+      <!-- Top Summary & Controls -->
+      <div class="bg-eft-panel border border-eft-border rounded-xl p-4 space-y-3">
+        <div class="flex items-start sm:items-center justify-between gap-3 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-red-400"></i>
+              <h2 class="text-base font-bold text-gray-100">アレルギー体質（Allergic）トラッカー</h2>
+              <span id="allergyIconStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-eft-card border border-eft-border text-gray-400">アイコン待機中</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">
+              飲食物・注射器・鎮痛剤の使用結果を記録し、確定したアレルゲン枠と残りアイテムのアレルギー確率・安全な代替品を確認できます。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex rounded-lg bg-eft-bg border border-eft-border p-0.5 text-xs" role="group" aria-label="アレルギーシーズン切替">
+              <button id="allergySeasonS2Btn" type="button" class="px-2.5 py-1 rounded-md font-bold transition-colors bg-eft-gold text-gray-950">Season 2 (4枠)</button>
+              <button id="allergySeasonS1Btn" type="button" class="px-2.5 py-1 rounded-md font-bold transition-colors text-gray-400 hover:text-gray-200">Season 1 (3枠)</button>
+            </div>
+            <button id="allergyRefetchIconsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200 transition-colors" title="tarkov.dev から最新アイコンを再取得">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-eft-gold"></i>
+              <span>アイコン再取得</span>
+            </button>
+            <button id="allergyCopySummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>結果をコピー</span>
+            </button>
+            <button id="allergyResetBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800/50 text-xs text-red-300 transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>記録をリセット</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div class="bg-eft-card border border-eft-border rounded-lg p-3">
+            <div class="text-[11px] text-gray-400">アレルギー確定枠</div>
+            <div id="allergyStatConfirmed" class="text-lg font-bold text-red-400 mt-0.5">0 / 4</div>
+          </div>
+          <div class="bg-eft-card border border-eft-border rounded-lg p-3">
+            <div class="text-[11px] text-gray-400">安全確認済み</div>
+            <div id="allergyStatSafe" class="text-lg font-bold text-emerald-400 mt-0.5">0</div>
+          </div>
+          <div class="bg-eft-card border border-eft-border rounded-lg p-3">
+            <div class="text-[11px] text-gray-400">未検証（主要消耗品）</div>
+            <div id="allergyStatUntested" class="text-lg font-bold text-gray-200 mt-0.5">73</div>
+          </div>
+          <div class="bg-eft-card border border-eft-border rounded-lg p-3">
+            <div class="text-[11px] text-gray-400">未検証1つあたりの発症確率</div>
+            <div id="allergyStatProb" class="text-lg font-bold text-amber-300 mt-0.5">5.5%</div>
+          </div>
+        </div>
+
+        <!-- Confirmed Allergens & Safe Alternatives -->
+        <div id="allergyConfirmedPanel" class="bg-eft-bg/80 border border-eft-border rounded-lg p-3 space-y-2"></div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-eft-panel border border-eft-border rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap" id="allergyCategoryTabs">
+          <button type="button" data-allergy-cat="all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-eft-gold text-gray-950">すべて</button>
+          <button type="button" data-allergy-cat="food" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">食料</button>
+          <button type="button" data-allergy-cat="drink" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">飲料</button>
+          <button type="button" data-allergy-cat="injector" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">注射器</button>
+          <button type="button" data-allergy-cat="painkiller" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">鎮痛剤・薬</button>
+          <button type="button" data-allergy-cat="medkit" id="allergyMedkitTabBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">医療品(任意)</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="inline-flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer select-none px-2 py-1 rounded-lg bg-eft-bg border border-eft-border">
+            <input id="allergyIncludeMedkitsToggle" type="checkbox" class="accent-amber-500 rounded" />
+            <span>医療品(+16)も表示</span>
+          </label>
+          <select id="allergyStatusFilter" class="bg-eft-bg border border-eft-border rounded-lg px-2.5 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-eft-gold">
+            <option value="all">ステータス: すべて</option>
+            <option value="untested">未検証のみ</option>
+            <option value="safe">安全のみ</option>
+            <option value="allergy">アレルギーのみ</option>
+          </select>
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="allergySearchInput" type="text" placeholder="アイテム検索 (日/英)..." class="w-48 sm:w-56 pl-8 pr-3 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-eft-gold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Grid -->
+      <div id="allergyItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 pb-6"></div>
+    </div>
+  </section>
+
+  <!-- Seasonal Modifiers Workspace -->
+  <section id="modifiersWorkspace" class="hidden flex-1 min-h-0 flex-col bg-eft-bg overflow-y-auto">
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+      <!-- Sticky Point Balance HUD -->
+      <div class="sticky top-0 z-20 bg-eft-panel/95 backdrop-blur border border-eft-border rounded-xl p-4 shadow-lg space-y-3">
+        <div class="flex items-start lg:items-center justify-between gap-3 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <i data-lucide="sliders-horizontal" class="w-5 h-5 text-eft-gold"></i>
+              <h2 class="text-base font-bold text-gray-100">シーズン・モディファイア プランナー</h2>
+              <span id="modStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">出撃可能 (0 pt以上)</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">
+              プラス（バフ）でポイントを消費し、マイナス（デバフ）でポイントを獲得します。合計が <strong class="text-gray-200">0 pt 以上</strong>になるようにビルドを組めます。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex rounded-lg bg-eft-bg border border-eft-border p-0.5 text-xs" role="group" aria-label="モディファイアシーズン切替">
+              <button id="modSeasonS2Btn" type="button" class="px-2.5 py-1 rounded-md font-bold transition-colors bg-eft-gold text-gray-950">Season 2: UNTAR Control</button>
+              <button id="modSeasonS1Btn" type="button" class="px-2.5 py-1 rounded-md font-bold transition-colors text-gray-400 hover:text-gray-200">Season 1: Kord Breach</button>
+            </div>
+            <button id="modCopyBuildBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>ビルドをコピー</span>
+            </button>
+            <button id="modResetBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800/50 text-xs text-red-300 transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>選択リセット</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Balance Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-eft-card border border-eft-border rounded-lg px-3 py-2.5">
+            <div class="text-[11px] text-gray-400">現在のポイント収支</div>
+            <div id="modBalanceValue" class="text-xl font-extrabold text-emerald-400 mt-0.5">0 pt</div>
+          </div>
+          <div class="bg-eft-card border border-eft-border rounded-lg px-3 py-2.5">
+            <div class="text-[11px] text-gray-400">プラス選択（消費）</div>
+            <div id="modPosSummary" class="text-sm font-bold text-emerald-300 mt-1">0個 (0 pt)</div>
+          </div>
+          <div class="bg-eft-card border border-eft-border rounded-lg px-3 py-2.5">
+            <div class="text-[11px] text-gray-400">マイナス選択（獲得）</div>
+            <div id="modNegSummary" class="text-sm font-bold text-amber-300 mt-1">0個 (+0 pt)</div>
+          </div>
+          <div class="bg-eft-card border border-eft-border rounded-lg px-3 py-2.5">
+            <div class="text-[11px] text-gray-400">合計選択数</div>
+            <div id="modTotalCount" class="text-sm font-bold text-gray-200 mt-1">0 個</div>
+          </div>
+        </div>
+
+        <!-- Conflict Warning Banner -->
+        <div id="modConflictBanner" class="hidden rounded-lg bg-red-950/70 border border-red-600/60 px-3 py-2 text-xs text-red-200 flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-red-400 shrink-0 mt-0.5"></i>
+          <div id="modConflictText"></div>
+        </div>
+      </div>
+
+      <!-- Global Modifiers Collapsible Banner (Season 2) -->
+      <div id="modGlobalBanner" class="bg-eft-panel border border-eft-border rounded-xl overflow-hidden">
+        <button id="modGlobalToggleBtn" type="button" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-eft-card/60 transition-colors">
+          <div class="flex items-center gap-2">
+            <i data-lucide="globe" class="w-4 h-4 text-sky-400"></i>
+            <span class="text-xs font-bold text-gray-100">Season 2 グローバル・モディファイア（全プレイヤー共通ルール・6種）</span>
+          </div>
+          <span id="modGlobalToggleLabel" class="text-[11px] text-gray-400">折りたたむ</span>
+        </button>
+        <div id="modGlobalGrid" class="px-4 pb-3.5 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- Search / Filter / Sort Bar -->
+      <div class="bg-eft-panel border border-eft-border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap" id="modFilterTabs">
+          <button type="button" data-mod-filter="all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-eft-gold text-gray-950">すべて表示</button>
+          <button type="button" data-mod-filter="selected" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">選択中のみ</button>
+          <button type="button" data-mod-filter="pos" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">プラスのみ</button>
+          <button type="button" data-mod-filter="neg" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-eft-card text-gray-300 hover:text-white">マイナスのみ</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="modSortSelect" class="bg-eft-bg border border-eft-border rounded-lg px-2.5 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-eft-gold">
+            <option value="cost">並び替え: コスト順</option>
+            <option value="name">並び替え: 名前順</option>
+          </select>
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="modSearchInput" type="text" placeholder="モディファイア検索 (日/英/効果)..." class="w-52 sm:w-64 pl-8 pr-3 py-1.5 rounded-lg bg-eft-bg border border-eft-border text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-eft-gold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Modifiers 2-Column List -->
+      <div id="modColumnsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6">
+        <div id="modPositiveCol" class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
+              <span>プラス・モディファイア（バフ / ポイント消費）</span>
+            </h3>
+            <span id="modPosCountBadge" class="text-[11px] text-gray-400"></span>
+          </div>
+          <div id="modPositiveList" class="space-y-2"></div>
+        </div>
+        <div id="modNegativeCol" class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+              <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
+              <span>マイナス・モディファイア（デバフ / ポイント獲得）</span>
+            </h3>
+            <span id="modNegCountBadge" class="text-[11px] text-gray-400"></span>
+          </div>
+          <div id="modNegativeList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="shrink-0 bg-eft-panel border-t border-eft-border px-4 py-1 text-[10px] text-gray-500 flex items-center justify-between gap-2 flex-wrap">
+    <span>非公式ファンツール（Escape from Tarkov は Battlestate Games の商標です）</span>
+    <span class="flex items-center gap-2">
+      <a href="https://tarkov.dev" target="_blank" rel="noopener noreferrer" class="hover:text-eft-gold underline">Data: tarkov.dev</a>
+      <span>·</span>
+      <a href="https://github.com/the-hideout/tarkov-dev-svg-maps" target="_blank" rel="noopener noreferrer" class="hover:text-eft-gold underline">Maps: tarkov-dev-svg-maps (CC BY-NC-SA 4.0)</a>
+    </span>
+  </footer>
+
+  <!-- Data Management Modal -->
+  <div id="dataModal" class="hidden fixed inset-0 z-[1000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-eft-panel border border-eft-border rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-eft-border pb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-eft-gold"></i>
+          <h3 class="text-sm font-bold text-gray-100">進捗データの保存・復元</h3>
+        </div>
+        <button id="closeDataModalBtn" type="button" class="text-gray-400 hover:text-gray-200 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-400 leading-relaxed">
+        タスクの進行状況・目標チェック状態はブラウザに自動保存されます。バックアップや移行にはJSONエクスポートをご利用ください。
+      </p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exportJsonBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-eft-gold hover:bg-eft-goldHover text-gray-950 text-xs font-semibold transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          JSONをダウンロード
+        </button>
+        <button id="copyJsonBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-gray-200 text-xs font-medium transition-colors">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          JSONをコピー
+        </button>
+      </div>
+
+      <div class="space-y-1.5 pt-1">
+        <label for="importJsonInput" class="block text-xs font-medium text-gray-300">JSONから復元（貼り付け）</label>
+        <textarea id="importJsonInput" rows="3" placeholder='{"statuses": {...}, "objectives": {...}}' class="w-full p-2.5 rounded-lg bg-eft-bg border border-eft-border text-xs font-mono text-gray-200 focus:outline-none focus:border-eft-gold"></textarea>
+        <button id="importJsonBtn" type="button" class="w-full py-2 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs font-medium text-gray-200 transition-colors">
+          進捗データをインポート
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-eft-border flex items-center justify-between">
+        <span class="text-xs text-gray-400">ワイプ時などの初期化</span>
+        <button id="resetProgressBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800/50 text-xs font-medium text-red-300 transition-colors">
+          進捗をリセット
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-4 right-4 z-[1100] opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-eft-card border border-eft-gold/50 text-gray-100 text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-xl flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-eft-gold shrink-0"></i>
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

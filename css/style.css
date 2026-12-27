@@ -1,0 +1,146 @@
+* { box-sizing: border-box; }
+body {
+  background-color: #0c0e12;
+  color: #e5e7eb;
+  font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+}
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #101318; }
+::-webkit-scrollbar-thumb { background: #2c3442; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3e485b; }
+
+/* Leaflet dark tactical theme overrides */
+.leaflet-container {
+  background: #0d1015 !important;
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+}
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: #181c24 !important;
+  color: #e5e7eb !important;
+  border: 1px solid #333c4d;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+}
+.leaflet-popup-content {
+  margin: 10px 12px !important;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.leaflet-control-zoom a {
+  background-color: #181c24 !important;
+  color: #e5e7eb !important;
+  border-color: #2e3746 !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #252b37 !important;
+  color: #c8a258 !important;
+}
+.eft-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #0c0e12;
+  background: #f59e0b;
+  border: 2px solid #fef3c7;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.65);
+}
+.eft-pin-spawn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 10px;
+  color: #fef3c7;
+  background: rgba(245, 158, 11, 0.85);
+  border: 2px dashed #fde68a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.eft-pin-active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  font-weight: 800;
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #0b0f17;
+  background: var(--pin-color, #38bdf8);
+  border: 1.5px solid rgba(11, 15, 23, 0.92);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.72);
+  transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
+}
+.eft-pin-active.is-highlighted {
+  transform: scale(1.32);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 12px rgba(0, 0, 0, 0.9);
+}
+.eft-pin.is-done,
+.eft-pin-spawn.is-done,
+.eft-pin-active.is-done {
+  opacity: 0.42;
+  background: #10b981 !important;
+  color: #052e16 !important;
+  border-color: rgba(167, 243, 208, 0.75) !important;
+  box-shadow: none !important;
+  filter: saturate(0.65);
+}
+.eft-pin.is-done:hover,
+.eft-pin-spawn.is-done:hover,
+.eft-pin-active.is-done:hover {
+  opacity: 0.88;
+}
+.eft-pin-active.is-dimmed,
+.eft-pin.is-dimmed,
+.eft-pin-spawn.is-dimmed {
+  opacity: 0.22;
+}
+.eft-extract-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.75);
+  border: 1px solid rgba(255,255,255,0.25);
+  pointer-events: auto;
+}
+.eft-extract-pmc { background: rgba(16, 185, 129, 0.92); color: #052e16; }
+.eft-extract-scav { background: rgba(245, 158, 11, 0.92); color: #1c1917; }
+.eft-extract-shared { background: rgba(6, 182, 212, 0.92); color: #083344; }
+.eft-extract-transit { background: rgba(168, 85, 247, 0.92); color: #faf5ff; }
+.eft-map-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(12, 14, 18, 0.95);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+  color: #0c0e12;
+  transition: transform 0.12s ease;
+}
+.eft-map-icon:hover { transform: scale(1.22); z-index: 900 !important; }
+.eft-map-icon svg { width: 12px; height: 12px; stroke-width: 2.3; }
+
+/* Ver 2.0: Allergy & Modifiers Tabs */
+.allergy-card-safe { border-color: rgba(16, 185, 129, 0.55) !important; background-color: rgba(6, 78, 59, 0.22) !important; }
+.allergy-card-allergy { border-color: rgba(239, 68, 68, 0.75) !important; background-color: rgba(127, 29, 29, 0.28) !important; }
+.mod-card-selected-pos { border-color: rgba(16, 185, 129, 0.75) !important; background-color: rgba(6, 78, 59, 0.25) !important; box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35); }
+.mod-card-selected-neg { border-color: rgba(245, 158, 11, 0.75) !important; background-color: rgba(120, 53, 15, 0.25) !important; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+.mod-card-conflict { border-color: rgba(239, 68, 68, 0.9) !important; box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.55) !important; }
+.mod-card-locked { opacity: 0.45; cursor: not-allowed !important; background-color: rgba(15, 18, 24, 0.65) !important; border-color: rgba(75, 85, 99, 0.4) !important; }
