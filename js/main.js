@@ -23,6 +23,9 @@ import {
 import {
   renderModifiersView, initModifiersListeners
 } from './modifiers.js';
+import {
+  renderPatchesView, initPatchesListeners, applyPatchUrlParams
+} from './patches.js';
 
 registerHooks({
   renderAll,
@@ -41,12 +44,14 @@ function setMainTab(tab) {
   const mapWs = document.getElementById('mapExplorerWorkspace');
   const allergyWs = document.getElementById('allergyWorkspace');
   const modWs = document.getElementById('modifiersWorkspace');
+  const patchesWs = document.getElementById('patchesWorkspace');
   const mobileBar = document.getElementById('mobileTasksTabBar');
   const btnTasks = document.getElementById('mainTabTasksBtn');
   const btnItems = document.getElementById('mainTabItemsBtn');
   const btnMap = document.getElementById('mainTabMapBtn');
   const btnAllergy = document.getElementById('mainTabAllergyBtn');
   const btnMod = document.getElementById('mainTabModifiersBtn');
+  const btnPatches = document.getElementById('mainTabPatchesBtn');
 
   const activeCls = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors bg-eft-gold text-gray-950 shadow-sm';
   const inactiveCls = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors text-gray-300 hover:text-white hover:bg-eft-card';
@@ -66,11 +71,17 @@ function setMainTab(tab) {
   modWs.classList.toggle('hidden', tab !== 'modifiers');
   modWs.classList.toggle('flex', tab === 'modifiers');
 
+  if (patchesWs) {
+    patchesWs.classList.toggle('hidden', tab !== 'patches');
+    patchesWs.classList.toggle('flex', tab === 'patches');
+  }
+
   btnTasks.className = tab === 'tasks' ? activeCls : inactiveCls;
   btnItems.className = tab === 'items' ? activeCls : inactiveCls;
   btnMap.className = tab === 'map' ? activeCls : inactiveCls;
   btnAllergy.className = tab === 'allergy' ? activeCls : inactiveCls;
   btnMod.className = tab === 'modifiers' ? activeCls : inactiveCls;
+  if (btnPatches) btnPatches.className = tab === 'patches' ? activeCls : inactiveCls;
 
   if (tab === 'items') {
     renderItemsView();
@@ -82,6 +93,8 @@ function setMainTab(tab) {
     ensureAllergyIconsLoaded(false);
   } else if (tab === 'modifiers') {
     renderModifiersView();
+  } else if (tab === 'patches') {
+    renderPatchesView();
   } else {
     setTimeout(() => { if (runtime.leafletMap) runtime.leafletMap.invalidateSize(false); }, 60);
   }
@@ -95,6 +108,7 @@ function renderAll() {
   if (state.mainTab === 'map') renderMapExplorer();
   if (state.mainTab === 'allergy') renderAllergyView();
   if (state.mainTab === 'modifiers') renderModifiersView();
+  if (state.mainTab === 'patches') renderPatchesView();
 }
 
 function initEventListeners() {
@@ -239,8 +253,10 @@ function initEventListeners() {
   document.getElementById('mainTabMapBtn').addEventListener('click', () => setMainTab('map'));
   document.getElementById('mainTabAllergyBtn').addEventListener('click', () => setMainTab('allergy'));
   document.getElementById('mainTabModifiersBtn').addEventListener('click', () => setMainTab('modifiers'));
+  document.getElementById('mainTabPatchesBtn')?.addEventListener('click', () => setMainTab('patches'));
   initAllergyListeners();
   initModifiersListeners(setMainTab);
+  initPatchesListeners();
 
   // Map Explorer listeners
   document.getElementById('explorerVariantGroup').addEventListener('click', (e) => {
@@ -484,6 +500,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   state.selectedTaskId = FALLBACK_TASKS[0].id;
   populateFilterDropdowns();
   renderAll();
+  applyPatchUrlParams(setMainTab);
   if (window.lucide) lucide.createIcons();
 
   // Load official map bounds/rotation config, tasks, and hideout data

@@ -70,6 +70,10 @@
           <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
           <span>モディファイア</span>
         </button>
+        <button id="mainTabPatchesBtn" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-bold transition-colors text-gray-300 hover:text-white hover:bg-eft-card">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>パッチ履歴</span>
+        </button>
       </div>
 
       <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap">
@@ -654,6 +658,58 @@
           <div id="modNegativeList" class="space-y-2"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Patch Notes & Strategy Guides Workspace (note-style reader) -->
+  <section id="patchesWorkspace" class="hidden flex-1 min-h-0 flex-col lg:flex-row bg-eft-bg overflow-hidden">
+    <!-- Left Sidebar: Version Tabs, Article List & Auto TOC -->
+    <aside class="w-full lg:w-80 xl:w-96 shrink-0 border-b lg:border-b-0 lg:border-r border-eft-border bg-eft-panel flex flex-col max-h-[38vh] lg:max-h-none overflow-hidden">
+      <div class="p-3.5 border-b border-eft-border space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="book-open" class="w-4 h-4 text-eft-gold"></i>
+            <h2 class="text-sm font-bold text-gray-100">パッチ履歴・攻略ガイド</h2>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-eft-card border border-eft-border text-gray-400">Season 2</span>
+        </div>
+        <div id="patchVersionTabs" class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="バージョン別タブ"></div>
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 space-y-4">
+        <div id="patchArticleList" class="space-y-2"></div>
+
+        <!-- Auto-generated Table of Contents (like note.com) -->
+        <div class="pt-3 border-t border-eft-border">
+          <div class="flex items-center gap-1.5 px-1 mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <i data-lucide="list" class="w-3.5 h-3.5 text-eft-gold"></i>
+            <span>この記事の目次</span>
+          </div>
+          <nav id="patchArticleToc" class="space-y-0.5" aria-label="記事内目次"></nav>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Area: Note-like Article Reader -->
+    <div class="flex-1 min-w-0 min-h-0 flex flex-col bg-[#0e1117]">
+      <div class="px-4 py-2.5 bg-eft-panel/90 border-b border-eft-border flex items-center justify-between gap-3 flex-wrap shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="patchCurrentVersionBadge" class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">Patch 1.4.0.1</span>
+          <span id="patchCurrentDate" class="text-xs font-mono text-gray-400 shrink-0">2026-12-29</span>
+          <h3 id="patchCurrentTitle" class="text-sm font-bold text-gray-100 truncate">パッチ 1.4.0.1 変更点まとめ</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="patchCopyLinkBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200 transition-colors">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-eft-gold"></i>
+            <span>URLコピー</span>
+          </button>
+          <a id="patchOpenNewTabBtn" href="./patches/patch-1-4-0-1.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-eft-card hover:bg-eft-hover border border-eft-border text-xs text-gray-200 transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-eft-gold"></i>
+            <span>別タブで開く</span>
+          </a>
+        </div>
+      </div>
+      <iframe id="patchArticleFrame" title="パッチノート・攻略記事ビューアー" class="flex-1 w-full h-full border-0 bg-[#0e1117]"></iframe>
     </div>
   </section>
 
